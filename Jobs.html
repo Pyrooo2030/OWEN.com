@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browse Jobs</title>
+<link rel="icon" type="image/png" href="pictures/favicon.png">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f5f7f5;
+}
+
+header{
+    background:#b8f2b8;
+    padding:15px 40px;
+}
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo img{
+    height:120px;
+    width:auto;
+    display:block;
+}
+
+.nav-links{
+    list-style:none;
+    display:flex;
+    gap:25px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#2d572c;
+    font-weight:bold;
+}
+
+.nav-links a:hover{
+    color:#1f3d1f;
+}
+
+.page-title{
+    text-align:center;
+    margin:40px 0;
+    color:#2d572c;
+}
+
+.jobs-container{
+    width:80%;
+    max-width:1000px;
+    margin:auto;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    padding-bottom:40px;
+}
+
+.job-card{
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.company-header{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:15px;
+}
+
+.company-logo{
+    width:70px;
+    height:70px;
+    border-radius:50%;
+    background:#d9d9d9;
+    border:2px solid #b8f2b8;
+    flex-shrink:0;
+}
+
+.company-name-row{
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+
+.company-name{
+    font-size:18px;
+    font-weight:bold;
+    color:#2d572c;
+}
+
+.verified-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:17px;
+    height:17px;
+    background:#2d9cdb;
+    color:#fff;
+    border-radius:50%;
+    font-size:11px;
+    line-height:1;
+    flex-shrink:0;
+}
+
+.location{
+    color:#666;
+    margin-top:4px;
+}
+
+.job-title{
+    color:#2d572c;
+    margin-bottom:12px;
+}
+
+.job-description{
+    font-size:14px;
+    color:#555;
+    line-height:1.5;
+    margin-bottom:15px;
+}
+
+.tags{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.tag{
+    background:#dff7df;
+    color:#2d572c;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:14px;
+}
+
+.rating-block{
+    margin-top:18px;
+    padding-top:15px;
+    border-top:1px solid #eee;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.rating-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.rating-label{
+    font-size:13px;
+    color:#666;
+}
+
+.stars{
+    display:flex;
+    gap:2px;
+    cursor:pointer;
+}
+
+.star{
+    font-size:22px;
+    color:#d9d9d9;
+    transition:color 0.15s;
+}
+
+.star.filled{
+    color:#ffb400;
+}
+
+.rating-feedback{
+    font-size:13px;
+    color:#2d572c;
+    font-weight:bold;
+}
+
+.apply-btn{
+    background:#2d572c;
+    color:#fff;
+    border:none;
+    padding:10px 26px;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:14px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background 0.15s ease;
+}
+
+.apply-btn:hover{
+    background:#1f3d1f;
+}
+
+.apply-btn.applied{
+    background:#1f3d1f;
+    cursor:default;
+}
+
+/* ---------- Chat tab ---------- */
+
+.chat-tab{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:320px;
+    max-height:440px;
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,0.18);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    transform:translateY(16px);
+    opacity:0;
+    pointer-events:none;
+    transition:transform 0.25s ease, opacity 0.25s ease;
+    z-index:999;
+}
+
+.chat-tab.open{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+}
+
+.chat-header{
+    background:#2d572c;
+    color:#fff;
+    padding:14px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.chat-header-title{
+    font-weight:bold;
+    font-size:15px;
+}
+
+.chat-header-sub{
+    font-size:12px;
+    color:#cdeccd;
+}
+
+.chat-close{
+    background:none;
+    border:none;
+    color:#fff;
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+}
+
+.chat-messages{
+    flex:1;
+    padding:14px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    font-size:14px;
+    max-height:280px;
+    background:#f5f7f5;
+}
+
+.msg{
+    padding:9px 13px;
+    border-radius:14px;
+    max-width:80%;
+    line-height:1.4;
+}
+
+.msg.bot{
+    background:#dff7df;
+    color:#2d572c;
+    align-self:flex-start;
+    border-bottom-left-radius:4px;
+}
+
+.msg.user{
+    background:#2d9cdb;
+    color:#fff;
+    align-self:flex-end;
+    border-bottom-right-radius:4px;
+}
+
+.chat-input-row{
+    display:flex;
+    border-top:1px solid #eee;
+    background:#fff;
+}
+
+.chat-input-row input{
+    flex:1;
+    border:none;
+    padding:12px 14px;
+    font-size:14px;
+    outline:none;
+}
+
+.chat-input-row button{
+    background:#2d572c;
+    color:#fff;
+    border:none;
+    padding:0 18px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:14px;
+}
+
+.chat-input-row button:hover{
+    background:#1f3d1f;
+}
+
+.chat-bubble{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:54px;
+    height:54px;
+    border-radius:50%;
+    background:#2d572c;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,0.2);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.2s ease;
+    z-index:998;
+}
+
+.chat-bubble.visible{
+    opacity:1;
+    pointer-events:auto;
+}
+
+footer{
+    background:#b8f2b8;
+    text-align:center;
+    padding:15px;
+    color:#2d572c;
+    margin-top:30px;
+}
+
+@media(max-width:768px){
+
+.navbar{
+    flex-direction:column;
+    gap:15px;
+}
+
+.nav-links{
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.logo img{
+    height:70px;
+}
+
+.company-header{
+    flex-direction:column;
+    text-align:center;
+}
+
+.company-name-row{
+    justify-content:center;
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+
+        <div class="logo">
+            <img src="pictures/Logo.png" alt="OWEN Logo">
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="OWEN.html">Home</a></li>
+            <li><a href="Jobs.html">Find Jobs</a></li>
+            <li><a href="#">Be an Employer</a></li>
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Contact Us</a></li>
+        </ul>
+
+    </nav>
+</header>
+
+<h1 class="page-title">Available Jobs</h1>
+
+<div class="jobs-container">
+
+<div class="job-card">
+
+    <div class="company-header">
+
+        <img src="pictures/Jollibee.png"
+             class="company-logo"
+             alt="Jollibee Logo">
+
+        <div>
+            <div class="company-name-row">
+                <div class="company-name">Jollibee Robinsons Palawan</div>
+                <span class="verified-badge" title="Verified Employer">&#10003;</span>
+            </div>
+            <div class="location">Puerto Princesa City, Palawan</div>
+        </div>
+
+    </div>
+
+    <h3 class="job-title">Service Crew</h3>
+
+    <div class="job-description">
+        <strong>No Experience Required! We will train you!</strong> <br>
+
+            Are you a cheerful, energetic student looking to earn while you learn? Do you love bringing smiles to people's faces? Jollibee is looking for dynamic Part-Time Service Crew members to join our family! We offer flexible shifting schedules designed to wrap perfectly around your college class timetables.
+    </div>
+
+    <div class="tags">
+        <span class="tag">Part-Time</span>
+        <span class="tag">Student Friendly</span>
+        <span class="tag">Flexible Hours</span>
+    </div>
+
+    <div class="rating-block">
+        <div class="rating-info">
+            <span class="rating-label">Recruiter Rating:</span>
+            <div class="stars" data-rating="4">
+                <span class="star" data-value="1">&#9733;</span>
+                <span class="star" data-value="2">&#9733;</span>
+                <span class="star" data-value="3">&#9733;</span>
+                <span class="star" data-value="4">&#9733;</span>
+                <span class="star" data-value="5">&#9733;</span>
+            </div>
+            <span class="rating-feedback">4.0 out of 5</span>
+        </div>
+        <button class="apply-btn">Apply</button>
+    </div>
+
+</div>
+
+    <div class="job-card">
+        <div class="company-header">
+
+    <img src="pictures/SM.png"
+         class="company-logo"
+         alt="Company Logo">
+
+    <div>
+        <div class="company-name-row">
+            <div class="company-name">SM Supermarket Palawan</div>
+            <span class="verified-badge" title="Verified Employer">&#10003;</span>
+        </div>
+        <div class="location">Puerto Princesa City, Palawan</div>
+    </div>
+
+</div>
+
+        <h3 class="job-title">Cashier & Bagger</h3>
+
+        <div class="job-description">
+
+    <p>
+        Are you a sharp, reliable working student who wants to earn your own income without sacrificing your grades? SM Supermarket is looking for fresh talent to keep our checkout lines moving with a smile! We believe in supporting working students, which is why we offer flexible, school-friendly shift blocks that fit right into your weekly routine.
+    </p>
+
+    <br>
+
+    <p><strong>✨ Find Your Spot on the Floor:</strong></p>
+
+    <ul>
+        <li><strong>The Counter Specialist (Cashier):</strong> Take charge of the register! You will scan groceries, process payments quickly, and make sure every shopper leaves our store with a great final impression.</li>
+
+        <li><strong>The Care Package Expert (Bagger):</strong> Master the art of packing! You will carefully arrange items so eggs don't crush, keep heavy goods at the bottom, and cheerfully help customers load up their carts.</li>
+    </ul>
+
+    <br>
+
+    <p><strong>🌟 What Makes You a Great Fit:</strong></p>
+
+    <ul>
+        <li>An active working student (must be 18 or older).</li>
+        <li>Good with numbers or highly organized with your hands.</li>
+        <li>Polite, approachable, and ready to help everyday shoppers.</li>
+        <li>No work history? No problem! Our supportive team will guide you through step-by-step training on your very first week.</li>
+    </ul>
+
+    <br>
+
+    <p><strong>🎁 Why You'll Love Working With Us:</strong></p>
+
+    <ul>
+        <li>Shift schedules tailored directly around your university class blocks.</li>
+        <li>Hands-on experience in cash handling, retail flow, and professional teamwork.</li>
+        <li>The chance to work inside a safe, bright, and air-conditioned environment.</li>
+        <li>A great resume builder with the country's most trusted retail giant.</li>
+    </ul>
+
+</div>
+        <div class="tags">
+            <span class="tag">Part-Time</span>
+            <span class="tag">Student-Friendly</span>
+            <span class="tag">Flexible Hours</span>
+        </div>
+
+        <div class="rating-block">
+            <div class="rating-info">
+                <span class="rating-label">Recruiter Rating:</span>
+                <div class="stars" data-rating="4">
+                    <span class="star" data-value="1">&#9733;</span>
+                    <span class="star" data-value="2">&#9733;</span>
+                    <span class="star" data-value="3">&#9733;</span>
+                    <span class="star" data-value="4">&#9733;</span>
+                    <span class="star" data-value="5">&#9733;</span>
+                </div>
+                <span class="rating-feedback">4.0 out of 5</span>
+            </div>
+            <button class="apply-btn">Apply</button>
+        </div>
+    </div>
+
+    <div class="job-card">
+      <div class="company-header">
+
+    <img src="pictures/SB.png"
+         class="company-logo"
+         alt="Company Logo">
+
+    <div>
+        <div class="company-name-row">
+            <div class="company-name">Starbucks Puerto Princesa</div>
+            <span class="verified-badge" title="Verified Employer">&#10003;</span>
+        </div>
+        <div class="location">Puerto Princesa City, Palawan</div>
+    </div>
+
+</div>
+
+        <h3 class="job-title">Barista (Part-Time)</h3>
+
+       <div class="job-description">
+
+    <p>
+        Are you an enthusiastic working student looking to learn the craft of coffee while building a meaningful career? Starbucks Philippines (Rustan Coffee Corporation) is looking for friendly, customer-focused individuals to join our team in Puerto Princesa City, Palawan! We are deeply committed to supporting working students, offering flexible shifting arrangements that respect your university class schedules.
+    </p>
+
+    <br>
+
+    <p><strong> What You Will Do:</strong></p>
+
+    <ul>
+        <li><strong>The Beverage Artist:</strong> Master the bar! You will craft Starbucks handcrafted hot and cold espresso beverages, teas, and Frappuccinos exactly to standard.</li>
+
+        <li><strong>The Warm Welcome:</strong> Connect with our community! Greet local guests and tourists, handle register transactions efficiently, and recommend our seasonal pastries and whole-bean coffees.</li>
+
+        <li><strong>The Store Guardian:</strong> Maintain the third-place environment! Keep the dining lounge, bar area, and pastry displays clean, inviting, and fully stocked.</li>
+    </ul>
+
+    <br>
+
+    <p><strong> What Makes You a Great Fit:</strong></p>
+
+    <ul>
+        <li>An active working student with <strong>at least 2 years of college undergraduate studies completed</strong> or currently enrolled in your 2nd year and up.</li>
+
+        <li>A cheerful, approachable personality with a strong passion for guest hospitality and customer service.</li>
+
+        <li>Adaptable team players who can thrive in a fast-paced environment and are willing to work shifting schedules (including weekends or holidays).</li>
+
+        <li><strong>No experience? No problem!</strong> We provide premium, world-class training to teach you the fundamentals of coffee craft.</li>
+    </ul>
+
+    <br>
+
+    <p><strong> Why You'll Love Being a Partner:</strong></p>
+
+    <ul>
+        <li>Flexible shift blocks mapped around your active college schedule.</li>
+
+        <li>Competitive hourly part-time pay, complete with night differential and holiday premiums.</li>
+
+        <li>Free daily partner beverage allowances and generous employee discounts across Starbucks products.</li>
+
+        <li>A prestigious, globally recognized corporate resume builder right here in Palawan.</li>
+    </ul>
+
+</div>
+        <div class="tags">
+            <span class="tag">Part-Time</span>
+            <span class="tag">Flexible Hours</span>
+            <span class="tag">Student Friendly</span>
+        </div>
+
+        <div class="rating-block">
+            <div class="rating-info">
+                <span class="rating-label">Recruiter Rating:</span>
+                <div class="stars" data-rating="5">
+                    <span class="star" data-value="1">&#9733;</span>
+                    <span class="star" data-value="2">&#9733;</span>
+                    <span class="star" data-value="3">&#9733;</span>
+                    <span class="star" data-value="4">&#9733;</span>
+                    <span class="star" data-value="5">&#9733;</span>
+                </div>
+                <span class="rating-feedback">5.0 out of 5</span>
+            </div>
+            <button class="apply-btn">Apply</button>
+        </div>
+    </div>
+
+    <div class="job-card">
+
+   <div class="company-header">
+
+    <img src="pictures/NCCC.png"
+         class="company-logo"
+         alt="Company Logo">
+
+    <div>
+        <div class="company-name-row">
+            <div class="company-name">NCCC Palawan</div>
+            <span class="verified-badge" title="Verified Employer">&#10003;</span>
+        </div>
+        <div class="location">Puerto Princesa City, Palawan</div>
+    </div>
+
+</div>
+
+    <h3 class="job-title">Salesman/Saleslady</h3>
+
+    <p class="job-description">
+      Are you a confident, well-groomed working student in Palawan who loves fashion, tech, or home styling? NCCC Department Store (New City Commercial Corporation) is hiring energetic Part-Time Sales Associates (Salesmen / Salesladies) for our NCCC Mall Palawan branch! Unlike fast food or fast checkout lines, this is a specialized retail role where you don’t just handle items—you represent active lifestyle, home, or fashion brands. We fully support local working students by building your shift schedules directly around your university class hours.
+
+
+    </p>
+
+    <div class="tags">
+       <span class="tag">Time Flexible</span>
+
+            <span class="tag">Part-Time</span>
+
+            <span class="tag">Student Friendly</span>
+    </div>
+
+    <div class="rating-block">
+        <div class="rating-info">
+            <span class="rating-label">Recruiter Rating:</span>
+            <div class="stars" data-rating="4">
+                <span class="star" data-value="1">&#9733;</span>
+                <span class="star" data-value="2">&#9733;</span>
+                <span class="star" data-value="3">&#9733;</span>
+                <span class="star" data-value="4">&#9733;</span>
+                <span class="star" data-value="5">&#9733;</span>
+            </div>
+            <span class="rating-feedback">4.0 out of 5</span>
+        </div>
+        <button class="apply-btn">Apply</button>
+    </div>
+
+</div>
+
+    <div class="job-card">
+        <div class="company-header">
+
+    <img src="pictures/Nga.jpg"
+         class="company-logo"
+         alt="Company Logo">
+
+    <div>
+        <div class="company-name-row">
+            <div class="company-name">Kit Michael M. Capilo</div>
+        </div>
+        <div class="location">Manila, Philippines</div>
+    </div>
+
+</div>
+
+        <h3 class="job-title">Gig Developer</h3>
+
+       <div class="job-description">
+
+    <p>
+        Are you a self-taught programmer or a tech student looking to build your real-world portfolio? I am looking for a focused, independent <strong>Gig Developer</strong> to complete a single, standalone front-end coding project. Unlike long-term corporate jobs with strict schedules, this is a milestone-based gig—you write the clean code on your own time, submit it, get paid, and wrap it up!
+    </p>
+
+    <br>
+
+    <p><strong>✨ Your Coding Assignment:</strong></p>
+
+    <ul>
+        <li><strong>The Codebase Build:</strong> Transform a static UI design layout into fully responsive, clean, and interactive semantic HTML, CSS, and modern JavaScript code.</li>
+
+        <li><strong>The Quality Bug-Hunt:</strong> Ensure the codebase loads fast, displays correctly across mobile and desktop viewports, and passes basic cross-browser testing.</li>
+
+        <li><strong>The Safe Deployment:</strong> Package your structured source code files cleanly, document your code logic with clear comments, and push it directly to our designated GitHub repository.</li>
+    </ul>
+
+</div>
+
+        <div class="tags">
+            <span class="tag">One-Time</span>
+            <span class="tag">Work From Home</span>
+            <span class="tag">Freelance</span>
+        </div>
+
+        <div class="rating-block">
+            <div class="rating-info">
+                <span class="rating-label">Recruiter Rating:</span>
+                <div class="stars" data-rating="5">
+                    <span class="star" data-value="1">&#9733;</span>
+                    <span class="star" data-value="2">&#9733;</span>
+                    <span class="star" data-value="3">&#9733;</span>
+                    <span class="star" data-value="4">&#9733;</span>
+                    <span class="star" data-value="5">&#9733;</span>
+                </div>
+                <span class="rating-feedback">5.0 out of 5</span>
+            </div>
+            <button class="apply-btn">Apply</button>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 Online Work & Education Network. All Rights Reserved.</p>
+</footer>
+
+<!-- Chat tab -->
+<div class="chat-tab" id="chatTab">
+    <div class="chat-header">
+        <div>
+            <div class="chat-header-title" id="chatTitle">Recruiter Chat</div>
+            <div class="chat-header-sub">Usually replies within a day</div>
+        </div>
+        <button class="chat-close" onclick="closeChat()">&times;</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+        <div class="msg bot">Hi! Thanks for applying. A recruiter will review your application shortly. Feel free to ask anything here in the meantime.</div>
+    </div>
+
+    <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- Small bubble to reopen the chat once closed -->
+<div class="chat-bubble" id="chatBubble" onclick="openChat()">💬</div>
+
+<script>
+function openChat(companyName){
+    if(companyName){
+        document.getElementById('chatTitle').textContent = companyName;
+    }
+    document.getElementById('chatTab').classList.add('open');
+    document.getElementById('chatBubble').classList.remove('visible');
+}
+
+function closeChat(){
+    document.getElementById('chatTab').classList.remove('open');
+    document.getElementById('chatBubble').classList.add('visible');
+}
+
+function sendMessage(){
+    var input = document.getElementById('chatInput');
+    var text = input.value.trim();
+    if(text === '') return;
+
+    var messages = document.getElementById('chatMessages');
+
+    var userBubble = document.createElement('div');
+    userBubble.className = 'msg user';
+    userBubble.textContent = text;
+    messages.appendChild(userBubble);
+
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+
+    // canned auto-reply for demo purposes only — no real messaging backend
+    setTimeout(function(){
+        var botBubble = document.createElement('div');
+        botBubble.className = 'msg bot';
+        botBubble.textContent = 'Thanks for the message! Our team will get back to you soon.';
+        messages.appendChild(botBubble);
+        messages.scrollTop = messages.scrollHeight;
+    }, 700);
+}
+
+document.querySelectorAll('.stars').forEach(function(starContainer){
+    var stars = starContainer.querySelectorAll('.star');
+    var feedback = starContainer.parentElement.querySelector('.rating-feedback');
+
+    function paintUpTo(value){
+        stars.forEach(function(s){
+            var isFilled = parseInt(s.dataset.value, 10) <= value;
+            s.classList.toggle('filled', isFilled);
+        });
+    }
+
+    // paint the preset rating on load
+    paintUpTo(parseInt(starContainer.dataset.rating, 10) || 0);
+
+    stars.forEach(function(star){
+        star.addEventListener('mouseenter', function(){
+            paintUpTo(parseInt(star.dataset.value, 10));
+        });
+
+        star.addEventListener('click', function(){
+            var value = parseInt(star.dataset.value, 10);
+            starContainer.dataset.rating = value;
+            paintUpTo(value);
+            feedback.textContent = 'You rated this ' + value + '/5';
+        });
+    });
+
+    starContainer.addEventListener('mouseleave', function(){
+        paintUpTo(parseInt(starContainer.dataset.rating, 10) || 0);
+    });
+});
+
+document.querySelectorAll('.apply-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+        var card = btn.closest('.job-card');
+        var nameEl = card ? card.querySelector('.company-name') : null;
+        openChat(nameEl ? nameEl.textContent : null);
+    });
+});
+</script>
+
+</body>
+</html>
